@@ -15,12 +15,29 @@ button{font:inherit;font-weight:bold;border:1px solid #95b5b2;border-radius:40px
 button:first-child{background:#bcf88f;color:#103539;border:0}button:hover{filter:brightness(1.15)}button:disabled{opacity:.6}
 output{font:bold 28px system-ui;color:#bcf88f}#status{margin:14px 0 0;font-size:14px;color:#d7eae4}
 aside{border-left:3px solid #25968a;padding-left:16px;margin:24px 0}details{padding:16px 0;border-block:1px solid #becdc6;font-size:14px}summary{cursor:pointer;font-weight:bold}footer{padding:22px 0}a{color:inherit}
+fieldset{border:0;padding:0;margin:0 0 20px;min-width:0}
+legend{font-weight:bold;margin-bottom:6px}
+label{cursor:pointer;display:inline-block;padding:4px 16px 4px 0}
+input[type=radio]{accent-color:#09665b;margin-right:6px}
+fieldset aside{margin:12px 0;font-size:18px}
+#compare{margin:24px 0}#compare dl{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 10px}
+#compare dl div{background:#fff;border:1px solid #becdc6;border-radius:14px;padding:12px 14px}
+dt{font-size:13px}dd{margin:0;font-weight:bold;font-size:clamp(17px,4.4vw,24px)}
+#clear{padding:6px 16px;font-size:14px;flex:none}
+fieldset:has(#ja:checked) [lang=en],fieldset:has(#en:checked) [lang=ja]{display:none}
 </style>
 <header><strong>BubobuboTech</strong><small>VOICE LAB　 /　 01</small></header>
 <main>
 <h1>声から年齢を推定する</h1>
-<p>自分の声で、下の英文を自然な速さで読んでみましょう。</p>
+<p>同じ人が日本語と英語で話すと、AIの推定年齢は変わるでしょうか。両方の文を読んで比べてみましょう。</p>
+<fieldset>
+<legend>読む言語を選んでください</legend>
+<label><input type="radio" id="ja" name="language" checked>日本語</label>
+<label><input type="radio" id="en" name="language">English</label>
+<aside lang="ja">ステラに電話してください。お店から持ってきてほしい物があると伝えてください。新鮮なさやえんどうをスプーン六杯、ブルーチーズの厚切りを五枚、それから弟のボブにもおやつを一つお願いします。</aside>
 <aside lang="en">Please call Stella. Ask her to bring these things with her from the store: six spoons of fresh snow peas, five thick slabs of blue cheese, and maybe a snack for her brother Bob, too.</aside>
+<small>自然な速さで読み、マイクとの距離や声の大きさをそろえると比べやすくなります。音声ファイルを使う場合も、話している言語を選んでください。</small>
+</fieldset>
 <section>
 <div class="row"><output id="result">録音待ち</output><span id="timer">00:00 / 00:30</span></div>
 <canvas width="1200" height="220" aria-hidden="true"></canvas>
@@ -28,11 +45,22 @@ aside{border-left:3px solid #25968a;padding-left:16px;margin:24px 0}details{padd
 <input type="file" accept="audio/*" hidden>
 <p id="status" role="status">最長30秒。音声は端末内で処理し、保存・送信しません。</p>
 </section>
+<div id="compare">
+<strong>日本語と英語をくらべる</strong>
+<dl>
+<div><dt>日本語</dt><dd id="age-ja">未録音</dd></div>
+<div><dt>英語</dt><dd id="age-en">未録音</dd></div>
+<div><dt>差（英語 − 日本語）</dt><dd id="gap">—</dd></div>
+</dl>
+<div class="row"><small>各言語の最新の結果を表示します。ページを閉じると消えます。</small><button id="clear" disabled>結果を消す</button></div>
+</div>
 <p><small>自分の声を使ってください。話し方や録音環境でも結果は変わります。</small></p>
 <strong>推定値はどれくらい正確？</strong>
 <p>成人300人の英語朗読を使った交差検証では、実年齢とのずれは平均で約11歳でした。短い録音や日本語での精度は未検証です。本人の年齢確認や健康状態の判定には使えません。</p>
+<strong>差が出たら、言語の影響？</strong>
+<p>この結果だけでは分かりません。モデルは英語の朗読だけで学習しており、文に含まれる音の違い、読み方、録音ごとのばらつきも差に含まれます。同じ言語でも録り直して、数値がどれくらい動くか確かめてみてください。</p>
 <details><summary>モデルとデータの出典</summary>
-<p>声のスペクトルを表すMFCCの平均と標準偏差（計40特徴）からRidge回帰で推定します。18〜86歳の全300人で再学習しました。5分割交差検証の平均絶対誤差は10.935歳です。例文は朗読課題の冒頭部分です。</p>
+<p>声のスペクトルを表すMFCCの平均と標準偏差（計40特徴）からRidge回帰で推定します。18〜86歳の全300人で再学習しました。5分割交差検証の平均絶対誤差は10.935歳です。英語の例文は朗読課題の冒頭部分、日本語の例文はその内容に合わせた独自の訳です。</p>
 学習データ・例文　<a href="https://accent.gmu.edu/">Speech Accent Archive</a>, George Mason University。抽出・加工したモデルと例文は <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>。非営利の研究デモです。</details>
 </main><footer>AIで広がる、世界の見方。<span>Speech Age Gap</span></footer>
 <script src="model.js"></script><script src="features.js"></script><script src="app.js"></script>

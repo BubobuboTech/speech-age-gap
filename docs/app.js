@@ -1,7 +1,29 @@
 ﻿const $=s=>document.querySelector(s)
-const mic=$('#mic'), pick=$('#pick'), input=$('input'), statusText=$('#status')
-const result=$('output'), canvas=$('canvas'), ctx=canvas.getContext('2d')
-let recorder, stream, context, tick
+const mic=$('#mic'), pick=$('#pick'), input=$('input[type=file]'), statusText=$('#status')
+const result=$('#result'), canvas=$('canvas'), ctx=canvas.getContext('2d')
+const choices=$('fieldset'), clear=$('#clear'), names={ja:'日本語',en:'英語'}
+let recorder, stream, context, tick, ages={}
+const language=()=>$('input[name=language]:checked').id
+const inRange=age=>age>=18&&age<=86
+const show=(age,prefix='')=>inRange(age)?prefix+Math.round(age)+' 歳':'学習範囲外'
+function compare(){
+  for(const id in names) $('#age-'+id).textContent=id in ages?show(ages[id]):'未録音'
+  const both='ja' in ages&&'en' in ages
+  const gap=Math.round(ages.en)-Math.round(ages.ja)
+  $('#gap').textContent=!both?'—':!inRange(ages.ja)||!inRange(ages.en)?'比較できません':
+    (gap>0?'+':gap<0?'−':'±')+Math.abs(gap)+' 歳'
+  clear.disabled=!Object.keys(ages).length
+}
+function idle(){
+  const id=language()
+  result.textContent=id in ages?show(ages[id],'推定 '):'録音待ち'
+  $('#timer').textContent='00:00 / 00:30'
+  statusText.textContent=names[id]+'の文を読んでください。最長30秒。音声は端末内で処理し、保存・送信しません。'
+}
+function lock(on){
+  mic.disabled=pick.disabled=choices.disabled=on
+  clear.disabled=on||!Object.keys(ages).length
+}
 function draw(data){
   ctx.clearRect(0,0,1200,220)
   for(let i=0;i<150;i++){
@@ -13,7 +35,7 @@ function draw(data){
 }
 draw()
 function busy(label){
-  mic.disabled=pick.disabled=true
+  lock(true)
   result.textContent=label
   $('#timer').textContent='00:00 / 00:30'
 }
@@ -29,7 +51,7 @@ function fail(message){
   release()
   result.textContent='再試行してください'
   statusText.textContent=message
-  mic.disabled=pick.disabled=false
+  lock(false)
 }
 async function analyze(file){
   busy('解析中…')
@@ -45,12 +67,18 @@ async function analyze(file){
       for(let i=0;i<n;i++) x[i]+=y[i]/audio.numberOfChannels
     }
     const age=estimate(x)
-    result.textContent=age>=18&&age<=86?'推定 '+Math.round(age)+' 歳':'学習範囲外'
+    const id=language(), other=id==='ja'?'en':'ja'
+    ages[id]=age
+    result.textContent=show(age,'推定 ')
+    compare()
     $('#timer').textContent=(n/16000).toFixed(1)+' 秒を解析'
-    statusText.textContent='声の特徴からの推定です。もう一度録音して比べられます。'
-    mic.disabled=pick.disabled=false
+    statusText.textContent=other in ages?'日本語と英語の結果がそろいました。下の欄で比べられます。':
+      names[id]+'の結果を記録しました。次は'+names[other]+'に切り替えて読んでみましょう。'
+    lock(false)
   }catch(e){fail(e instanceof Error && e.name==='Error'?e.message:'音声を読み込めません。WAVなど別の形式でお試しください。')}
 }
+choices.onchange=idle
+clear.onclick=()=>{ages={}; compare(); idle()}
 pick.onclick=()=>input.click()
 input.onchange=()=>{
   const file=input.files[0]
@@ -92,3 +120,5 @@ mic.onclick=async()=>{
   }catch{fail('マイクの使用を許可するか、音声ファイルを選んでください。録音にはHTTPSまたはlocalhostが必要です。')}
 }
 window.addEventListener('pagehide',()=>{if(recorder)fail('録音を中止しました。')})
+// Browsers may restore the radio choice on reload.
+idle()
