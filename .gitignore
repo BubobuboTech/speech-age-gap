@@ -1,0 +1,9 @@
+.venv/
+*.zip
+*.npz
+__pycache__/
+*.mp3
+*.wav
+*.flac
+speakers_all.csv
+.env
