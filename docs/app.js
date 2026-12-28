@@ -85,6 +85,18 @@ input.onchange=()=>{
   input.value=''
   if(file) analyze(file)
 }
+function micError(e){
+  const file='音声ファイルを選んで試すこともできます。'
+  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)
+    return 'この画面では録音できません。SafariやChromeでページを開き直してください。'+file
+  switch(e.name){
+    case 'NotFoundError': return 'マイクが見つかりません。マイクをつなぐか、スマートフォンで開いてください。'+file
+    case 'NotAllowedError': return 'マイクの使用が許可されていません。ブラウザや端末の設定で許可してください。アプリ内の画面では、SafariやChromeで開き直してください。'+file
+    case 'NotReadableError':
+    case 'AbortError': return 'マイクを使えません。通話や会議など、マイクを使うほかのアプリを閉じてからお試しください。'+file
+    default: return '録音を始められませんでした。ページを再読み込みしてお試しください。'+file
+  }
+}
 mic.onclick=async()=>{
   if(recorder){mic.disabled=true; recorder.stop(); return}
   busy('マイクを準備中')
@@ -117,7 +129,7 @@ mic.onclick=async()=>{
       $('#timer').textContent='00:'+String(seconds).padStart(2,'0')+' / 00:30'
       if(seconds>=30&&recorder.state==='recording') recorder.stop()
     },70)
-  }catch{fail('マイクの使用を許可するか、音声ファイルを選んでください。録音にはHTTPSまたはlocalhostが必要です。')}
+  }catch(e){fail(micError(e))}
 }
 window.addEventListener('pagehide',()=>{if(recorder)fail('録音を中止しました。')})
 // Browsers may restore the radio choice on reload.
