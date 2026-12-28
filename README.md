@@ -55,3 +55,11 @@ Get-FileHash archive.zip
 - 実験時の ZIP の SHA-256 は DEF9BB1F16B996E67D3CE9A0A1760AD54664A2A377BF721E750DB49DD189F840。ZIP の内容や CSV 行順が変わると抽出対象も変わりうる。
 - ZIP は展開不要。features.npz は年齢と話者 ID を含むローカル中間ファイル。音声と中間ファイルは配布対象外。
 - 評価だけ再実行する場合は最後のコマンドのみ。[metrics.csv](metrics.csv) が精度、[gap.png](gap.png) が HGB 45特徴の補正前後の散布図。
+
+## ブラウザで試す
+
+[docs/index.html](docs/index.html) をローカルで開くか、リポジトリ直下で `python -m http.server 18765 --bind 127.0.0.1 --directory docs` を実行して `http://127.0.0.1:18765/` にアクセスします。GitHub Pages 用の配信元は main の /docs です。公開前に配信範囲とデータの利用条件を確認してください。
+
+録音または音声ファイルの冒頭30秒までを端末内で処理します。短い読み上げのため、発話時間を含めず、40特徴のRidgeを300人全員で学習しました。例文は Speech Accent Archive の課題の抜粋です。学習済み係数と例文は [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) で扱います。短い音声での精度は未評価です。無音は除外しますが、音楽や雑音も推定されることがあります。
+
+特徴量抽出後に `python export_demo.py features.npz` でモデルを再生成できます。`python check_demo.py features.npz` は Node.js を使い、16 kHz の合成信号で Python 版との推定値の差が0.01歳未満か確認します。
