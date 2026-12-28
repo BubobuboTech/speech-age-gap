@@ -38,7 +38,8 @@
 ## 再現手順
 
 [依存パッケージ](requirements.txt)を導入し、約907 MBのZIPから[特徴量を抽出](extract.py)して[モデルを評価](evaluate.py)します。下記の利用条件を確認してから実行してください。
-\r\nWindows、Python 3.12.10、uv で検証。このフォルダから以下を実行する。初回の特徴抽出には数分かかる。取得済みの場合はダウンロードを省略できる。
+
+Windows、Python 3.12.10、uv で検証。このフォルダから以下を実行する。初回の特徴抽出には数分かかる。取得済みの場合はダウンロードを省略できる。
 
 ~~~powershell
 uv venv --python 3.12
@@ -58,7 +59,9 @@ Get-FileHash archive.zip
 
 ## ブラウザで試す
 
-[docs/index.html](docs/index.html) をローカルで開くか、リポジトリ直下で `python -m http.server 18765 --bind 127.0.0.1 --directory docs` を実行して `http://127.0.0.1:18765/` にアクセスします。GitHub Pages 用の配信元は main の /docs です。公開前に配信範囲とデータの利用条件を確認してください。
+**[公開サイトで試す](https://bubobubotech.github.io/speech-age-gap/)**
+
+手元で動かす場合は、[docs/index.html](docs/index.html) をローカルで開くか、リポジトリ直下で `python -m http.server 18765 --bind 127.0.0.1 --directory docs` を実行して `http://127.0.0.1:18765/` にアクセスします。公開サイトは main の /docs から配信しています。
 
 「日本語・英語」を切り替えて、同じ人が両方の言語で話したときの推定年齢と差を比べられます。各言語の最新の結果をページ内だけに保持し、再読み込みすると消えます。モデルは英語の朗読だけで学習しているため、日本語での精度は未評価です。差には言語のほか、文に含まれる音、読み方、録音ごとのばらつきも含まれます。
 
